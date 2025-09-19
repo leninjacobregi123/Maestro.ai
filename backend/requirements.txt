@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+python-dotenv
+pydantic-settings
+google-generativeai
+gtts
+moviepy
+manim==0.18.0
+aiofiles
+uvloop
+opencv-python
+numpy
