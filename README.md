@@ -1,230 +1,240 @@
-# Maestro Studio
+# Maestro Studio 🎬
 
-**An AI-powered video creation platform that automatically generates educational videos from simple topic inputs.**
+**An enterprise-grade, GPU-accelerated AI video production pipeline that automatically designs, scripts, narrates, and renders educational videos from simple natural language prompts.**
 
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Python](https://img.shields.io/badge/python-3.8%2B-blue)](https://www.python.org/downloads/)
-[![React](https://img.shields.io/badge/react-18.2.0-blue)](https://reactjs.org/)
-[![FastAPI](https://img.shields.io/badge/fastapi-0.68.0%2B-blue)](https://fastapi.tiangolo.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-purple.svg)](LICENSE)
+[![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.100.0%2B-emerald.svg)](https://fastapi.tiangolo.com/)
+[![React](https://img.shields.io/badge/React-18.0-cyan.svg)](https://react.dev/)
+[![Manim](https://img.shields.io/badge/Manim-Community%20v0.18.0-pink.svg)](https://www.manim.community/)
 
-Maestro Studio is an innovative AI agent that automates the entire process of creating professional-quality educational videos. From a simple topic input to a fully rendered video with voiceover and animations, Maestro handles every step of the production pipeline using GPU-accelerated rendering.
+---
 
-## 🌟 Key Features
+## 🎯 Project Executive Summary
 
-### 🤖 AI-Powered Video Creation
-- **Autonomous Workflow**: Input a topic, and Maestro handles everything from scriptwriting to final rendering
-- **Gemini Integration**: Uses Google's Gemini AI for intelligent script generation and animation coding
-- **Manim Animation Engine**: Generates complex mathematical animations and visualizations
-- **Natural Voiceovers**: Text-to-speech synthesis for professional narration
+Maestro Studio is an autonomous multi-agent video generation platform. By converting simple user prompts into complete animated lecture videos, it solves the cold-start problem of digital content creation. The platform chains deep reasoning models for planning, Python code generation for rendering mathematical assets, text-to-speech engines for synchronized narration, and GPU-driven composition engines into a single automated pipeline.
 
-### ⚡ GPU-Accelerated Performance
-- **Hardware Optimization**: Automatically detects and utilizes NVIDIA GPU acceleration
-- **FFmpeg Integration**: GPU-accelerated video processing for faster render times
-- **Scalable Architecture**: Optimized for both CPU and GPU environments
+---
 
-### 🎨 Professional Output
-- **High-Quality Videos**: 1080p output with synchronized audio
-- **Dynamic Visuals**: Scene-based animations that match the narration
-- **Customizable Templates**: Modify scripts and code for specific needs
+## 🏗️ Core Architecture & Concept Flow
 
-### 🖥️ Modern Interface
-- **React Frontend**: Beautiful, responsive UI with real-time progress tracking
-- **Interactive Editors**: Monaco editor for script and code customization
-- **Live Preview**: Real-time updates during the creation process
-- **Glassmorphism Design**: Modern aesthetic with gradient backgrounds and smooth animations
+Maestro is designed with a decoupled **Modular Service Architecture** to ensure clean separation of concerns, scalability, and code maintainability.
 
-## 🏗️ Architecture Overview
+### System Architecture Diagram
+```mermaid
+graph TD
+    subgraph Client [Frontend App]
+        React[React & Vite Single-Page App]
+        Monaco[Monaco Code Editor]
+        Player[Custom HTML5 Video Player]
+        Dash[Pipeline Progress Dashboard]
+    end
+    
+    subgraph Server [FastAPI Backend]
+        API[FastAPI Router - app/api/endpoints.py]
+        Config[Global Config - app/config.py]
+        
+        subgraph Services [Services Layer]
+            LLMS[LLM Router Service - llm_service.py]
+            TTSS[TTS Narration Service - tts_service.py]
+            ManimS[Manim Compilation Service - manim_service.py]
+            VideoS[Concatenation & Stitching - video_service.py]
+        end
+    end
+    
+    subgraph Engines [External Engines]
+        Ollama[Ollama Local Inference Engine]
+        CloudLLM[OpenAI-Compatible Campus API Cluster]
+        ManimCLI[Manim Community Animation Engine]
+        FFmpeg[GPU-Accelerated FFmpeg & MoviePy]
+        gTTS[Google Text-to-Speech Engine]
+    end
+    
+    React -->|REST API Requests| API
+    API -->|Dynamic Settings| Config
+    API -->|Delegates to| Services
+    
+    LLMS -->|Local Inference| Ollama
+    LLMS -->|Cloud/Campus Endpoint| CloudLLM
+    ManimS -->|Compiles python scripts| ManimCLI
+    VideoS -->|Stitches clips with audio| FFmpeg
+```
 
-Maestro Studio consists of two main components:
+---
 
-### Backend (Python/FastAPI)
-- **AI Orchestration**: Coordinates Gemini API calls for script and code generation
-- **Video Pipeline**: Manages the complete video creation workflow
-- **GPU Acceleration**: Implements NVIDIA CUDA and FFmpeg for hardware acceleration
-- **Manim Integration**: Executes generated Python code to create animations
-- **RESTful API**: Provides endpoints for frontend communication
+## 🔁 End-to-End Pipeline Execution Flow
 
-### Frontend (React/Vite)
-- **User Interface**: Clean, modern interface with step-by-step workflow
-- **Real-time Updates**: Live progress tracking and status indicators
-- **Editing Tools**: Monaco editor for script and code customization
-- **Media Handling**: Video player and download functionality
+When a user requests a concept visualization, the system initiates an asynchronous, chained pipeline that moves sequentially from abstract topic down to finished video files:
 
-## 🚀 Getting Started
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User
+    participant Client as Frontend (React UI)
+    participant API as FastAPI API Router
+    participant LLM as LLM Orchestration Service
+    participant TTS as TTS Service
+    participant Manim as Manim Compiler Engine
+    participant Video as MoviePy Stitching Engine
+    
+    User->>Client: Input topic & click "Visualize Concept"
+    Client->>API: POST /visualize { topic }
+    API->>API: Spawn background task & return render_id
+    API-->>Client: Return render_id (202 Accepted)
+    
+    rect rgb(15, 10, 30)
+        note right of API: Background Task Execution
+        API->>LLM: Step 1: Request storyboard scene outline
+        LLM-->>API: Return JSON scene plan (4 scenes)
+        API->>Client: (Polling) /render_status/render_id -> 25% (Planning complete)
+        
+        API->>LLM: Step 2: Request Manim Python scripts (for each scene)
+        LLM-->>API: Return Python source codes
+        API->>Client: (Polling) /render_status/render_id -> 50% (Scripting complete)
+        
+        loop For Each Scene (1 to 4)
+            API->>TTS: Generate scene narration mp3
+            TTS-->>API: Save audio file
+            API->>Manim: Compile Manim script (attempt with auto-repair if fails)
+            Manim-->>API: Save scene mp4
+            API->>Video: Merge scene mp4 + narration mp3 with exact duration
+        end
+        API->>Client: (Polling) /render_status/render_id -> 80% (Scenes compiled)
+        
+        API->>Video: Step 3: Stitch all 4 scene videos & audio together
+        Video-->>API: Save final stitched final_video.mp4
+    end
+    
+    API->>Client: (Polling) /render_status/render_id -> 100% (Completed)
+    Client->>User: Play completed video in Custom Preview Player
+```
+
+---
+
+## 📂 Project Structure & Layout
+
+This repository follows standard package structures for Python backends and modular React apps:
+
+```
+maestro-studio/
+├── backend/                  # FastAPI Application
+│   ├── app/                  # Main Application Modules
+│   │   ├── __init__.py       # Package Init
+│   │   ├── main.py           # FastAPI Server Instantiation & Middleware
+│   │   ├── config.py         # OS Environment variables & GPU hardware checks
+│   │   ├── models/           # Request/Response Validation Schemas
+│   │   │   ├── __init__.py
+│   │   │   └── schemas.py
+│   │   ├── utils/            # Shared Utilities
+│   │   │   ├── __init__.py
+│   │   │   └── helpers.py    # Code cleanups & JSON extraction
+│   │   ├── services/         # Core Pipelines (Business Logic)
+│   │   │   ├── __init__.py
+│   │   │   ├── llm_service.py   # Ollama / OpenAI request router
+│   │   │   ├── manim_service.py # Subprocess executor & code repair
+│   │   │   └── video_service.py # Stitching & composition runner
+│   │   └── api/              # API Endpoints
+│   │       ├── __init__.py
+│   │       └── endpoints.py  # REST path routers
+│   ├── main.py               # Uvicorn wrapper entrypoint
+│   ├── requirements.txt      # Python dependencies list
+│   ├── generated_assets/     # Temporary assets, scripts, and compiled videos
+│   └── .env                  # Secrets configuration
+└── frontend/                 # React UI (Vite)
+    ├── src/
+    │   ├── App.jsx           # Main App Interface (Gemini UI theme)
+    │   ├── index.css         # Glassmorphic Styling and Gradient Shimmer
+    │   └── main.jsx          # Entrypoint rendering
+    ├── package.json
+    └── vite.config.js
+```
+
+---
+
+## 🛠️ Installation & Execution
 
 ### Prerequisites
-- Python 3.8+
-- Node.js 16+
-- npm or yarn
-- NVIDIA GPU (optional, for acceleration)
-- FFmpeg (for video processing)
+* **Python 3.12+**
+* **Node.js 18+**
+* **FFmpeg** (installed on system path)
+* **Manim Community Edition** (installed on system path)
+* **NVIDIA GPU & CUDA** (optional, recommended for accelerated renders)
+
+---
 
 ### Backend Setup
 
-1. **Navigate to the backend directory:**
+1. **Clone the Repository and Navigate to Backend:**
    ```bash
    cd backend
    ```
 
-2. **Create and activate a virtual environment:**
+2. **Create and Activate a Virtual Environment:**
    ```bash
-   python -m venv venv
-   source venv/bin/activate  # On Windows: venv\Scripts\activate
+   python -m venv .venv
+   source .venv/bin/activate   # On Windows: .venv\Scripts\activate
    ```
 
-3. **Install Python dependencies:**
+3. **Install Dependencies:**
    ```bash
    pip install -r requirements.txt
    ```
 
-4. **Set up environment variables:**
-   Create a `.env` file in the backend directory with your Gemini API key:
+4. **Configure Environment Variables (`.env`):**
+   Create a `.env` file inside the `backend/` directory:
    ```env
-   GEMINI_API_KEY=your_api_key_here
+   # Backend Server Port Configuration
+   OLLAMA_URL=http://localhost:11434
+   API_MODE=cloud                        # Use "local" for Ollama, "cloud" for OpenAI-compatible APIs
+   API_BASE_URL=https://api.openai.com/v1 # Endpoint base URL
+   OPENAI_API_KEY=your_key_here          # API Authentication Key
+   DIRECTOR_MODEL=gpt-4o-mini            # Planning model
+   CODER_MODEL=gpt-4o-mini               # Coding model
    ```
 
-5. **Run the backend server:**
+5. **Launch the FastAPI Server:**
    ```bash
-   uvicorn main:app --reload
+   python main.py
    ```
+   The backend will start listening at **`http://localhost:8000`**.
+
+---
 
 ### Frontend Setup
 
-1. **Navigate to the frontend directory:**
+1. **Navigate to the Frontend Directory:**
    ```bash
-   cd frontend
+   cd ../frontend
    ```
 
-2. **Install dependencies:**
+2. **Install Package Dependencies:**
    ```bash
    npm install
    ```
 
-3. **Start the development server:**
+3. **Launch Vite Development Server:**
    ```bash
    npm run dev
    ```
-
-4. **Open in browser:**
-   Visit `http://localhost:5173` (or the port shown in your terminal)
-
-### Full System Usage
-
-1. **Enter a topic** in the frontend interface
-2. **Generate Script**: AI creates a professional script with scene breakdowns
-3. **Generate Code**: AI converts script to Manim Python code
-4. **Render Video**: System executes the pipeline to create your final video
-5. **Download**: Access your completed video with voiceover and animations
-
-## 🔧 Technology Stack
-
-### Backend
-- **FastAPI**: High-performance Python web framework
-- **Google Gemini API**: Advanced AI for content generation
-- **Manim**: Mathematical animation engine
-- **MoviePy**: Video editing and compositing
-- **gTTS**: Google Text-to-Speech for voiceovers
-- **OpenCV**: Computer vision and image processing
-- **FFmpeg**: GPU-accelerated video processing
-
-### Frontend
-- **React 18**: Modern component-based UI library
-- **Vite**: Fast build tool and development server
-- **Tailwind CSS**: Utility-first CSS framework
-- **Monaco Editor**: Professional code editing experience
-- **Lucide React**: Beautiful SVG icon library
-
-## 🎯 Workflow Process
-
-1. **Topic Input**: User provides any educational topic
-2. **Script Generation**: AI creates a structured script with scene cues
-3. **Code Generation**: AI translates script cues to Manim Python code
-4. **Video Rendering**: 
-   - Execute Manim to generate animations
-   - Generate voiceover from script text
-   - Combine video and audio with GPU acceleration
-5. **Output Delivery**: Serve final video for download
-
-## 📁 Project Structure
-
-```
-maestro-studio/
-├── backend/
-│   ├── main.py              # FastAPI application and core logic
-│   ├── requirements.txt     # Python dependencies
-│   ├── generated_assets/    # Output directory for videos
-│   └── .env                 # Environment variables
-└── frontend/
-    ├── src/                 # React source code
-    ├── public/              # Static assets
-    ├── package.json         # Node.js dependencies
-    └── vite.config.js       # Build configuration
-```
-
-## 🛠️ Configuration
-
-### Environment Variables
-Create a `.env` file in the backend directory:
-```env
-GEMINI_API_KEY=your_gemini_api_key_here
-```
-
-### GPU Acceleration
-To enable GPU acceleration:
-1. Install NVIDIA drivers
-2. Install CUDA toolkit
-3. Ensure FFmpeg is compiled with CUDA support
-
-The system automatically detects GPU availability and falls back to CPU processing if needed.
-
-## 🔒 Security
-
-- API keys are stored in environment variables
-- CORS is configured for secure frontend-backend communication
-- Input validation using Pydantic models
-- Secure file handling and path validation
-
-## 🧪 Testing
-
-Backend tests can be run with:
-```bash
-cd backend
-python -m pytest
-```
-
-Frontend tests can be run with:
-```bash
-cd frontend
-npm run test
-```
-
-## 📈 Performance
-
-- **GPU Acceleration**: Up to 5x faster rendering with NVIDIA GPUs
-- **Asynchronous Processing**: Non-blocking API endpoints
-- **Memory Management**: Efficient resource handling for long-running tasks
-- **Caching**: Optimized API responses where applicable
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a pull request
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🙏 Acknowledgments
-
-- Google Gemini for AI capabilities
-- Manim Community for the animation engine
-- FastAPI for the backend framework
-- React and Vite for the frontend
-- All contributors to the open-source libraries used
+   Open **`http://localhost:5173`** in your browser to interact with the system.
 
 ---
 
-**Create stunning educational videos in minutes with the power of AI. Welcome to the future of content creation.**
+## 🧪 Robust Testing & GPU Acceleration
+
+### GPU Rendering Acceleration
+Maestro Studio automatically queries for CUDA-enabled GPUs on start-up. If `nvidia-smi` is found:
+* It leverages multi-threaded compilation.
+* Employs GPU-accelerated video codecs (`h264_nvenc` / `aac`) for zero-lag merging and stitching.
+* Fallbacks gracefully to CPU multi-threading if no hardware card is present.
+
+### Code Auto-Repair Loop
+If a generated Manim Python script fails validation or throws an exception during compilation:
+1. The compiler catches the specific `stderr` output (e.g. `NameError`, `AttributeError`).
+2. Packages the trace with the broken code and dispatches a healing prompt to the Coder Agent.
+3. Automatically re-compiles the script. Fallbacks to a generic, styled animated backup screen only if all three repair cycles are exhausted.
+
+---
+
+## 📄 License
+This project is licensed under the MIT License - see the `LICENSE` file for details.

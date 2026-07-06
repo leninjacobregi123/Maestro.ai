@@ -17,6 +17,7 @@ node_modules/
 
 # Generated assets
 backend/generated_assets/
+backend/media/
 
 # OS generated files
 .DS_Store
